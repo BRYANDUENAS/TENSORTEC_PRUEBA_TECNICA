@@ -1,0 +1,107 @@
+@if (enabled()) {
+  @if (open()) {
+    <section class="panel" role="dialog" aria-label="Asistente de inventario">
+      <header>
+        <span class="avatar" aria-hidden="true">
+          <i class="ph-fill ph-sparkle"></i>
+        </span>
+        <div class="heading">
+          <div class="title">Asistente de inventario</div>
+          <div class="subtitle">Responde solo sobre tus productos</div>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Borrar conversación"
+          matTooltip="Borrar conversación"
+          [disabled]="messages().length === 0 || sending()"
+          (click)="clear()"
+        >
+          <i class="ph ph-broom"></i>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Cerrar asistente"
+          (click)="toggle()"
+        >
+          <i class="ph ph-x"></i>
+        </button>
+      </header>
+
+      <div class="messages" #scroller aria-live="polite">
+        @if (messages().length === 0) {
+          <div class="intro">
+            <p class="hello">Hola, ¿qué quieres saber?</p>
+            <p>
+              Consulto tus productos en tiempo real: stock, precios y valor del
+              inventario.
+            </p>
+          </div>
+          <div class="suggestions">
+            @for (suggestion of suggestions(); track suggestion) {
+              <button type="button" (click)="send(suggestion)">
+                {{ suggestion }}
+                <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+        }
+
+        @for (message of messages(); track $index) {
+          <!-- En una sola línea: la burbuja respeta los espacios (pre-wrap). -->
+          <div class="bubble" [class.user]="message.role === 'user'">{{ message.text }}</div>
+        }
+
+        @if (sending()) {
+          <div class="bubble pending" role="status">
+            <span class="dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            Consultando…
+          </div>
+        }
+      </div>
+
+      <form (ngSubmit)="send()">
+        <div class="composer" [class.disabled]="sending()">
+          <input
+            name="question"
+            type="text"
+            autocomplete="off"
+            maxlength="500"
+            aria-label="Escribe tu pregunta"
+            [placeholder]="sending() ? 'Espera la respuesta…' : 'Escribe tu pregunta…'"
+            [disabled]="sending()"
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+          />
+          <button
+            type="submit"
+            class="icon-btn icon-btn-solid"
+            aria-label="Enviar"
+            [disabled]="sending() || !draft().trim()"
+          >
+            <i class="ph-fill ph-paper-plane-right"></i>
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="launcher" [class.open]="open()">
+    @if (!open()) {
+      <span class="hint" aria-hidden="true">Pregúntale al asistente</span>
+    }
+    <button
+      type="button"
+      [attr.aria-label]="
+        open() ? 'Cerrar asistente' : 'Abrir asistente de inventario'
+      "
+      [attr.aria-expanded]="open()"
+      (click)="toggle()"
+    >
+      <i [class]="open() ? 'ph-bold ph-x' : 'ph-fill ph-sparkle'"></i>
+    </button>
+  </div>
+}

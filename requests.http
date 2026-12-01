@@ -1,0 +1,85 @@
+### Peticiones de ejemplo para probar la API.
+### Se ejecutan desde VS Code con la extensión "REST Client" (o se copian a Postman/curl).
+### También se puede usar Swagger: http://localhost:3000/api/docs
+
+@api = http://localhost:3000/api
+
+### Estado de la API y la base de datos
+GET {{api}}/health
+
+### Crear producto → 201
+# @name crear
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "sku": "DEMO-001",
+  "name": "Producto de demostración",
+  "price": 19.99,
+  "stock": 10
+}
+
+### Crear con el mismo sku → 409
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "sku": "DEMO-001",
+  "name": "Otro producto",
+  "price": 5,
+  "stock": 1
+}
+
+### Crear con price en 0, sin name y stock negativo → 400
+POST {{api}}/products
+Content-Type: application/json
+
+{
+  "sku": "DEMO-002",
+  "price": 0,
+  "stock": -1
+}
+
+### Listar todos
+GET {{api}}/products
+
+### Buscar por nombre
+GET {{api}}/products?q=demo
+
+### Listar ordenado y paginado (el total llega en la cabecera X-Total-Count)
+GET {{api}}/products?sort=price&order=desc&page=1&limit=5
+
+### Ver un producto
+GET {{api}}/products/{{crear.response.body.id}}
+
+### Ver un id que no existe → 404
+GET {{api}}/products/999999
+
+### Actualizar producto → 200
+PUT {{api}}/products/{{crear.response.body.id}}
+Content-Type: application/json
+
+{
+  "sku": "DEMO-001",
+  "name": "Producto de demostración (editado)",
+  "price": 24.5,
+  "stock": 3
+}
+
+### Eliminar producto → 204
+DELETE {{api}}/products/{{crear.response.body.id}}
+
+### Indicadores del inventario (dashboard)
+GET {{api}}/stats
+
+### Asistente: ¿está habilitado?
+GET {{api}}/assistant
+
+### Asistente: preguntar
+POST {{api}}/assistant/chat
+Content-Type: application/json
+
+{
+  "message": "¿Qué productos están agotados?",
+  "history": []
+}

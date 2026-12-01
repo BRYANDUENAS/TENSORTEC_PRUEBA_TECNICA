@@ -1,0 +1,130 @@
+<header>
+  <div>
+    <h2 id="product-dialog-title">
+      {{ product ? 'Editar producto' : 'Nuevo producto' }}
+    </h2>
+    <p class="subtitle" aria-live="polite">
+      @switch (invalidCount()) {
+        @case (0) {
+          Todos los campos son obligatorios.
+        }
+        @case (1) {
+          Revisa el campo marcado.
+        }
+        @default {
+          Revisa los {{ invalidCount() }} campos marcados.
+        }
+      }
+    </p>
+  </div>
+  <button type="button" class="icon-btn" aria-label="Cerrar" (click)="close()">
+    <i class="ph ph-x"></i>
+  </button>
+</header>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="fields">
+    <label class="field wide">
+      <span class="label">SKU</span>
+      <span class="control" [class.invalid]="showError(controls.sku)">
+        <input
+          class="sku"
+          formControlName="sku"
+          maxlength="50"
+          placeholder="Ej. TEC-001"
+          autocomplete="off"
+          [attr.aria-invalid]="showError(controls.sku)"
+        />
+        @if (controls.sku.hasError('duplicate')) {
+          <i class="ph-fill ph-copy error-icon" aria-hidden="true"></i>
+        }
+      </span>
+      @if (!showError(controls.sku)) {
+        <span class="hint">Código único. Se guarda en mayúsculas.</span>
+      } @else if (controls.sku.hasError('duplicate')) {
+        <span class="error">
+          <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+          Ya existe un producto con ese SKU
+        </span>
+      } @else {
+        <span class="error">
+          <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+          El SKU es obligatorio
+        </span>
+      }
+    </label>
+
+    <label class="field wide">
+      <span class="label">Nombre</span>
+      <span class="control" [class.invalid]="showError(controls.name)">
+        <input
+          formControlName="name"
+          maxlength="150"
+          placeholder="Ej. Teclado mecánico RGB"
+          autocomplete="off"
+          [attr.aria-invalid]="showError(controls.name)"
+        />
+      </span>
+      @if (showError(controls.name)) {
+        <span class="error">
+          <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+          El nombre es obligatorio
+        </span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="label">Precio</span>
+      <span class="control" [class.invalid]="showError(controls.price)">
+        <span aria-hidden="true">$</span>
+        <input
+          class="amount"
+          type="number"
+          formControlName="price"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+          [attr.aria-invalid]="showError(controls.price)"
+        />
+        <span class="unit">USD</span>
+      </span>
+      @if (showError(controls.price)) {
+        <span class="error">
+          <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+          Debe ser mayor a 0, con máximo 2 decimales
+        </span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="label">Stock</span>
+      <span class="control" [class.invalid]="showError(controls.stock)">
+        <input
+          class="amount"
+          type="number"
+          formControlName="stock"
+          min="0"
+          step="1"
+          placeholder="0"
+          [attr.aria-invalid]="showError(controls.stock)"
+        />
+        <span class="unit">unidades</span>
+      </span>
+      @if (showError(controls.stock)) {
+        <span class="error">
+          <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+          Debe ser un número entero de 0 o más
+        </span>
+      }
+    </label>
+  </div>
+
+  <footer>
+    <button type="button" class="btn btn-secondary" (click)="close()">
+      Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </footer>
+</form>

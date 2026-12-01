@@ -1,0 +1,282 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Productos</h1>
+    <p class="page-subtitle">
+      @if (registered() === null) {
+        Cargando productos…
+      } @else if (registered() === 1) {
+        1 producto registrado
+      } @else {
+        {{ registered() }} productos registrados
+      }
+    </p>
+  </div>
+  <div class="actions">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="total() === 0"
+      (click)="exportExcel()"
+    >
+      <i class="ph ph-microsoft-excel-logo" aria-hidden="true"></i>
+      <span class="long">Exportar Excel</span>
+      <span class="short">Excel</span>
+    </button>
+    <button type="button" class="btn btn-primary" (click)="openForm()">
+      <i class="ph-bold ph-plus" aria-hidden="true"></i>
+      Nuevo producto
+    </button>
+  </div>
+</div>
+
+@if (isEmpty()) {
+  <!-- Todavía no hay ningún producto -->
+  <section class="card empty-state first-product">
+    <div class="art rise" aria-hidden="true">
+      <span class="ring"></span>
+      <span class="box"><i class="ph ph-package"></i></span>
+      <span class="plus"><i class="ph-bold ph-plus"></i></span>
+    </div>
+    <p class="empty-title">Tu inventario está esperando su primer producto</p>
+    <p class="empty-text">
+      Registra un producto con su SKU, precio y stock. Aparecerá aquí y en el
+      dashboard al instante.
+    </p>
+    <button type="button" class="btn btn-primary" (click)="openForm()">
+      <i class="ph-bold ph-plus" aria-hidden="true"></i>
+      Registrar primer producto
+    </button>
+  </section>
+} @else {
+  <section class="card list" [attr.aria-busy]="loading()">
+    <div class="toolbar">
+      <label class="control search">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nombre"
+          aria-label="Buscar por nombre"
+          [value]="searchText()"
+          (input)="onSearch($any($event.target).value)"
+        />
+        @if (searchText()) {
+          <button
+            type="button"
+            class="clear"
+            aria-label="Limpiar búsqueda"
+            (click)="clearSearch()"
+          >
+            <i class="ph ph-x"></i>
+          </button>
+        }
+      </label>
+      @if (search() && loaded()) {
+        <span class="result-count">
+          {{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}
+        </span>
+      }
+
+      @if (isHandset()) {
+        <label class="sort-menu">
+          <i class="ph ph-sort-descending" aria-hidden="true"></i>
+          <select
+            aria-label="Ordenar por"
+            [value]="sortValue()"
+            (change)="onSortSelect($any($event.target).value)"
+          >
+            @for (option of sortOptions; track option.value) {
+              <option
+                [value]="option.value"
+                [selected]="option.value === sortValue()"
+              >
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    <!-- Reserva el alto para que el contenido no salte al cargar. -->
+    <div class="progress">
+      @if (loading()) {
+        <div class="loading-bar" role="progressbar" aria-label="Cargando"></div>
+      }
+    </div>
+
+    @if (!isHandset()) {
+      <table>
+        <thead>
+          <tr>
+            @for (column of columns; track column.field) {
+              <th
+                scope="col"
+                [class.numeric]="column.numeric"
+                [class.stock]="column.field === 'stock'"
+                [attr.aria-sort]="ariaSort(column.field)"
+              >
+                <button
+                  type="button"
+                  [class.active]="sort() === column.field"
+                  (click)="toggleSort(column.field)"
+                >
+                  {{ column.label }}
+                  @if (sort() !== column.field) {
+                    <i class="ph ph-arrows-down-up" aria-hidden="true"></i>
+                  } @else if (order() === 'asc') {
+                    <i class="ph-bold ph-arrow-up" aria-hidden="true"></i>
+                  } @else {
+                    <i class="ph-bold ph-arrow-down" aria-hidden="true"></i>
+                  }
+                </button>
+              </th>
+            }
+            <th scope="col" class="actions-col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (!loaded()) {
+            @for (width of skeletonRows; track $index) {
+              <tr class="skeleton" [style.opacity]="1 - $index * 0.11">
+                <td><span style="width: 72px"></span></td>
+                <td><span [style.width.%]="width"></span></td>
+                <td class="numeric"><span style="width: 64px"></span></td>
+                <td class="stock"><span style="width: 40px"></span></td>
+                <td><span style="width: 112px"></span></td>
+                <td class="actions-col"><span style="width: 52px"></span></td>
+              </tr>
+            }
+          }
+
+          @for (product of products(); track product.id) {
+            <tr class="rise" [style.animation-delay.ms]="$index * 30">
+              <td class="mono">{{ product.sku }}</td>
+              <td class="name">{{ product.name }}</td>
+              <td class="numeric num strong">
+                {{ product.price | currency: 'USD' }}
+              </td>
+              <td class="stock">
+                <span class="stock-value num">{{ product.stock }}</span>
+                @if (product.stock === 0) {
+                  <span class="pill out">
+                    <i class="ph-fill ph-prohibit" aria-hidden="true"></i>
+                    Agotado
+                  </span>
+                } @else if (product.stock <= lowStockThreshold()) {
+                  <span class="pill low">
+                    <i class="ph-fill ph-warning" aria-hidden="true"></i>
+                    Stock bajo
+                  </span>
+                }
+              </td>
+              <td class="created num">
+                {{ product.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </td>
+              <td class="actions-col">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  matTooltip="Editar"
+                  [attr.aria-label]="'Editar ' + product.name"
+                  (click)="openForm(product)"
+                >
+                  <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  matTooltip="Eliminar"
+                  [attr.aria-label]="'Eliminar ' + product.name"
+                  (click)="confirmDelete(product)"
+                >
+                  <i class="ph ph-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <!-- Celular: cada producto es una tarjeta -->
+      <div class="cards">
+        @for (product of products(); track product.id) {
+          <article class="rise" [style.animation-delay.ms]="$index * 30">
+            <div class="top">
+              <div class="title">
+                <div class="name">{{ product.name }}</div>
+                <div class="mono">{{ product.sku }}</div>
+              </div>
+              <div class="price num">{{ product.price | currency: 'USD' }}</div>
+            </div>
+            <div class="bottom">
+              <div class="meta">
+                <span>
+                  Stock <strong class="num">{{ product.stock }}</strong>
+                </span>
+                @if (product.stock === 0) {
+                  <span class="pill out">
+                    <i class="ph-fill ph-prohibit" aria-hidden="true"></i>
+                    Agotado
+                  </span>
+                } @else if (product.stock <= lowStockThreshold()) {
+                  <span class="pill low">
+                    <i class="ph-fill ph-warning" aria-hidden="true"></i>
+                    Stock bajo
+                  </span>
+                }
+                <span class="date">
+                  · {{ product.createdAt | date: 'dd/MM' }}
+                </span>
+              </div>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Editar ' + product.name"
+                  (click)="openForm(product)"
+                >
+                  <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Eliminar ' + product.name"
+                  (click)="confirmDelete(product)"
+                >
+                  <i class="ph ph-trash"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (loaded() && total() === 0) {
+      <!-- La búsqueda no encontró nada -->
+      <div class="empty-state no-results">
+        <div class="art" aria-hidden="true">
+          <span class="glass"><i class="ph ph-magnifying-glass"></i></span>
+          <span class="question"><i class="ph-bold ph-question"></i></span>
+        </div>
+        <p class="empty-title">Ningún producto se llama “{{ search() }}”</p>
+        <p class="empty-text">
+          Prueba con una palabra más corta o revisa la ortografía. La búsqueda
+          es solo por nombre.
+        </p>
+        <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+          <i class="ph ph-x" aria-hidden="true"></i>
+          Limpiar búsqueda
+        </button>
+      </div>
+    } @else if (loaded()) {
+      <app-paginator
+        class="footer"
+        [length]="total()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        (page)="onPage($event)"
+      />
+    }
+  </section>
+}

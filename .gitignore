@@ -1,0 +1,25 @@
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+.angular/
+
+# Variables de entorno (nunca se versionan; ver .env.example)
+.env
+.env.*
+!.env.example
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Export de Claude Design (material de trabajo): solo se versionan las
+# capturas que usa el README.
+docs/screenshots/*
+!docs/screenshots/productos.png
+!docs/screenshots/dashboard.png
+!docs/screenshots/asistente.png

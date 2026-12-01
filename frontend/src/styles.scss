@@ -1,0 +1,459 @@
+@use '@angular/material' as mat;
+
+// Fuentes empaquetadas con la app (no dependen de un CDN).
+@use '@fontsource/inter/400.css' as *;
+@use '@fontsource/inter/500.css' as *;
+@use '@fontsource/inter/600.css' as *;
+@use '@fontsource/inter/700.css' as *;
+@use '@fontsource/anton/400.css' as *;
+@use '@fontsource/jetbrains-mono/400.css' as *;
+
+// ---------------------------------------------------------------------------
+// Tokens de diseño (hoja de estilos del rediseño Tensortec)
+// ---------------------------------------------------------------------------
+:root {
+  // Marca
+  --tt-night: #0c1e35; // barra de navegación
+  --tt-brand: #1a3863; // acción principal, títulos
+  --tt-brand-dark: #12294a; // hover de la acción principal
+  --tt-signal: #2f6fde; // gráficos, foco, barra de carga
+  --tt-mist: #eaf0f8; // fondo de iconos, hover suave
+  --tt-mist-border: #d6e2f2;
+
+  // Neutros
+  --tt-page: #f8fafc;
+  --tt-surface: #ffffff;
+  --tt-divider: #f1f5f9;
+  --tt-border: #e2e8f0;
+  --tt-border-control: #cbd5e1;
+  --tt-text-strong: #0f172a;
+  --tt-text: #334155;
+  --tt-text-2: #475569;
+  --tt-text-muted: #64748b;
+  --tt-placeholder: #94a3b8;
+  --tt-nav-inactive: #b6c2d3;
+
+  // Estados
+  --tt-out-bg: #fee2e2;
+  --tt-out-fg: #b91c1c;
+  --tt-low-bg: #fef3c7;
+  --tt-low-fg: #92400e;
+  --tt-danger: #dc2626;
+
+  // Forma, sombra y movimiento
+  --tt-radius-sm: 8px;
+  --tt-radius-md: 12px;
+  --tt-radius-lg: 16px;
+  --tt-shadow-sm: 0 1px 3px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
+  --tt-shadow-lg: 0 12px 28px rgb(15 23 42 / 18%), 0 4px 10px rgb(15 23 42 / 8%);
+  --tt-shadow-xl: 0 24px 48px rgb(15 23 42 / 14%);
+  --tt-ring: 0 0 0 3px rgb(47 111 222 / 30%);
+  --tt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --tt-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tt-font-display: 'Anton', 'Inter', sans-serif;
+  --tt-font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+// Angular Material se usa solo para diálogos, avisos y tooltips; se alinea
+// su tema con los colores de la marca.
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: Inter,
+      density: 0,
+    )
+  );
+  --mat-sys-primary: var(--tt-brand);
+  --mat-sys-surface: var(--tt-surface);
+  --mat-sys-on-surface: var(--tt-text-strong);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tt-page);
+  color: var(--tt-text);
+  font: 400 14px/1.45 var(--tt-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Piezas compartidas
+// ---------------------------------------------------------------------------
+
+.page-title {
+  font: 400 32px/1.1 var(--tt-font-display);
+  color: var(--tt-brand);
+
+  @media (max-width: 767px) {
+    font-size: 28px;
+  }
+}
+
+.page-subtitle {
+  margin-top: 6px;
+  color: var(--tt-text-muted);
+}
+
+.card {
+  background: var(--tt-surface);
+  border: 1px solid var(--tt-border);
+  border-radius: var(--tt-radius-lg);
+  box-shadow: var(--tt-shadow-sm);
+}
+
+.mono {
+  font-family: var(--tt-font-mono);
+  font-size: 13px;
+  color: var(--tt-text-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+// --- Botones ---
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--tt-radius-md);
+  font: 500 14px var(--tt-font);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 120ms,
+    border-color 120ms,
+    color 120ms;
+
+  i {
+    font-size: 16px;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tt-ring);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  background: var(--tt-brand);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--tt-brand-dark);
+  }
+}
+
+.btn-secondary {
+  background: var(--tt-surface);
+  border-color: var(--tt-border-control);
+  color: var(--tt-text);
+
+  &:hover:not(:disabled) {
+    background: var(--tt-page);
+  }
+}
+
+.btn-danger {
+  background: var(--tt-danger);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--tt-out-fg);
+  }
+}
+
+.btn-lg {
+  height: 48px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tt-radius-sm);
+  background: transparent;
+  color: var(--tt-text-2);
+  font-size: 18px;
+  cursor: pointer;
+  transition:
+    background 120ms,
+    color 120ms;
+
+  &:hover:not(:disabled) {
+    background: var(--tt-divider);
+    color: var(--tt-text-strong);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tt-ring);
+  }
+
+  &:disabled {
+    color: var(--tt-border-control);
+    cursor: not-allowed;
+  }
+
+  // Objetivo táctil mínimo en celular.
+  @media (max-width: 767px) {
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+}
+
+.icon-btn-solid {
+  background: var(--tt-brand);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--tt-brand-dark);
+    color: #fff;
+  }
+
+  &:disabled {
+    background: var(--tt-border);
+    color: #fff;
+  }
+}
+
+// --- Campos de texto ---
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--tt-border-control);
+  border-radius: var(--tt-radius-md);
+  background: var(--tt-surface);
+  color: var(--tt-text-muted);
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+
+  input,
+  select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--tt-text-strong);
+    font: 400 14px var(--tt-font);
+
+    &::placeholder {
+      color: var(--tt-placeholder);
+    }
+  }
+
+  &:focus-within {
+    border-color: var(--tt-signal);
+    box-shadow: var(--tt-ring);
+  }
+
+  &.invalid {
+    border: 1.5px solid var(--tt-danger);
+    box-shadow: none;
+  }
+
+  @media (max-width: 767px) {
+    height: 44px;
+
+    input,
+    select {
+      font-size: 16px; // evita el zoom automático de iOS al enfocar
+    }
+  }
+}
+
+// --- Etiquetas de estado: siempre icono + texto, nunca solo color ---
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  i {
+    font-size: 13px;
+  }
+
+  &.out {
+    background: var(--tt-out-bg);
+    color: var(--tt-out-fg);
+  }
+
+  &.low {
+    background: var(--tt-low-bg);
+    color: var(--tt-low-fg);
+  }
+}
+
+// --- Estados vacíos ---
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 72px 24px 80px;
+  text-align: center;
+
+  .empty-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--tt-text-strong);
+  }
+
+  .empty-text {
+    max-width: 400px;
+    line-height: 1.55;
+    color: var(--tt-text-muted);
+    text-wrap: pretty;
+  }
+
+  .btn {
+    margin-top: 16px;
+  }
+}
+
+// --- Barra de carga indeterminada ---
+.loading-bar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  background: var(--tt-mist);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--tt-signal);
+    animation: tt-bar 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+
+// --- Movimiento ---
+.rise {
+  animation: tt-rise 420ms var(--tt-ease) both;
+}
+
+@keyframes tt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes tt-bar {
+  0% {
+    left: -35%;
+    width: 35%;
+  }
+  60%,
+  100% {
+    left: 100%;
+    width: 35%;
+  }
+}
+
+@keyframes tt-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 120ms !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ajustes sobre Angular Material (diálogos, avisos, tooltips)
+// ---------------------------------------------------------------------------
+.tt-dialog {
+  --mat-dialog-container-shape: 16px;
+  --mat-dialog-container-elevation-shadow: var(--tt-shadow-xl);
+  --mat-dialog-container-color: var(--tt-surface);
+  --mat-dialog-container-max-width: calc(100vw - 32px);
+}
+
+.tt-backdrop {
+  background: rgb(15 23 42 / 40%);
+}
+
+.tt-toast {
+  --mat-snack-bar-container-color: var(--tt-text-strong);
+  --mat-snack-bar-container-shape: 12px;
+  --mat-snack-bar-supporting-text-color: #fff;
+
+  .mat-mdc-snackbar-surface {
+    padding: 0;
+    box-shadow: var(--tt-shadow-lg);
+  }
+
+  .mdc-snackbar__label {
+    padding: 0;
+  }
+}
+
+.mat-mdc-tooltip {
+  --mat-tooltip-container-color: var(--tt-text-strong);
+  --mat-tooltip-container-shape: 8px;
+  --mat-tooltip-supporting-text-size: 12px;
+}

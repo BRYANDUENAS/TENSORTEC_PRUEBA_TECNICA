@@ -1,0 +1,320 @@
+.page-header {
+  margin-bottom: 24px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--tt-text-strong);
+}
+
+.panel-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+// --- Indicadores ---
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px;
+
+  strong {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--tt-text-strong);
+  }
+
+  small {
+    min-height: 16px;
+    font-size: 12px;
+    color: var(--tt-text-muted);
+  }
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-text-2);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tt-mist);
+  color: var(--tt-brand);
+  font-size: 17px;
+
+  &.warn {
+    background: var(--tt-low-bg);
+    color: var(--tt-low-fg);
+  }
+}
+
+// Sin productos: los indicadores se apagan.
+.kpis.empty {
+  .kpi {
+    box-shadow: none;
+  }
+
+  strong {
+    color: var(--tt-placeholder);
+  }
+
+  .chip {
+    background: var(--tt-divider);
+    color: var(--tt-text-muted);
+  }
+}
+
+// --- Gráficos ---
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.panel {
+  // Permite que el gráfico se encoja dentro de la grilla.
+  min-width: 0;
+  padding: 24px;
+
+  app-bar-chart {
+    display: block;
+    margin-top: 20px;
+  }
+}
+
+// --- Reposición ---
+.restock {
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.restock-head {
+  padding: 24px 24px 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0 8px;
+  text-align: left;
+
+  &:first-child {
+    width: 148px;
+    padding-left: 24px;
+  }
+
+  &:nth-child(3) {
+    width: 180px;
+  }
+
+  &.numeric {
+    width: 96px;
+    padding-right: 24px;
+    text-align: right;
+  }
+}
+
+thead th {
+  height: 40px;
+  background: var(--tt-page);
+  border-top: 1px solid var(--tt-divider);
+  border-bottom: 1px solid var(--tt-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-text-2);
+}
+
+tbody td {
+  height: 48px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+tbody tr:hover {
+  background: var(--tt-page);
+}
+
+.name {
+  font-weight: 500;
+  color: var(--tt-text-strong);
+}
+
+td.numeric {
+  font-weight: 600;
+  color: var(--tt-text-strong);
+}
+
+.more,
+.all-good {
+  padding: 12px 24px;
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+.all-good {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  i {
+    font-size: 18px;
+    color: #16a34a;
+  }
+}
+
+// --- Estado sin datos ---
+.empty-state .art {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 64px;
+  margin-bottom: 20px;
+
+  span {
+    width: 14px;
+    border: 1.5px dashed #9db3d6;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .solid {
+    border: 0;
+    background: var(--tt-signal);
+    transform-origin: bottom;
+    animation: grow 700ms var(--tt-ease) both;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+// --- Celular ---
+@media (max-width: 767px) {
+  .page-header {
+    margin-bottom: 16px;
+  }
+
+  .page-subtitle {
+    display: none;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kpi {
+    gap: 6px;
+    padding: 14px;
+
+    strong {
+      font-size: 22px;
+    }
+
+    small {
+      min-height: 14px;
+      font-size: 11px;
+    }
+  }
+
+  // El icono pasa delante del nombre del indicador.
+  .kpi-head {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .restock-head {
+    padding: 16px 16px 10px;
+  }
+
+  // La tabla se apila: nombre y SKU a la izquierda, estado y stock a la derecha.
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name status stock'
+      'sku status stock';
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--tt-divider);
+  }
+
+  tbody td {
+    width: auto !important;
+    height: auto;
+    padding: 0 !important;
+    border: 0;
+
+    &:nth-child(1) {
+      grid-area: sku;
+      font-size: 11px;
+      color: var(--tt-text-muted);
+    }
+
+    &:nth-child(2) {
+      grid-area: name;
+    }
+
+    &:nth-child(3) {
+      grid-area: status;
+    }
+
+    &:nth-child(4) {
+      grid-area: stock;
+      min-width: 20px;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "tensortec-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prueba técnica: CRUD de productos (NestJS + PostgreSQL + Angular)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "test": "npm --prefix backend test",
+    "start:api": "npm --prefix backend run start:dev",
+    "start:web": "npm --prefix frontend start"
+  }
+}

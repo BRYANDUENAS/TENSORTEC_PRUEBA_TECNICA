@@ -1,0 +1,459 @@
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+
+  .short {
+    display: none;
+  }
+}
+
+.list {
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.search {
+  width: 320px;
+  padding-right: 6px;
+
+  > i {
+    font-size: 16px;
+  }
+}
+
+.clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tt-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tt-divider);
+  }
+}
+
+.result-count {
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+.progress {
+  height: 3px;
+}
+
+// --- Tabla (escritorio) ---
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  padding: 0 8px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:first-child {
+    width: 136px;
+    padding-left: 24px;
+  }
+
+  &.numeric {
+    width: 128px;
+    text-align: right;
+  }
+
+  &.stock {
+    width: 24%;
+    padding-left: 24px;
+  }
+
+  &:nth-child(5) {
+    width: 170px;
+  }
+
+  &.actions-col {
+    width: 112px;
+    padding-right: 24px;
+    text-align: right;
+  }
+}
+
+thead th {
+  height: 44px;
+  background: var(--tt-page);
+  border-top: 1px solid var(--tt-divider);
+  border-bottom: 1px solid var(--tt-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-text-2);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    i {
+      font-size: 13px;
+      color: var(--tt-placeholder);
+    }
+
+    &:hover {
+      color: var(--tt-text-strong);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-radius: 4px;
+      box-shadow: var(--tt-ring);
+    }
+
+    &.active,
+    &.active i {
+      color: var(--tt-brand);
+    }
+  }
+}
+
+tbody td {
+  height: 52px;
+  border-bottom: 1px solid var(--tt-divider);
+}
+
+tbody tr {
+  transition: background 120ms;
+
+  &:hover {
+    background: var(--tt-page);
+  }
+}
+
+.name {
+  font-weight: 500;
+  color: var(--tt-text-strong);
+}
+
+.strong {
+  color: var(--tt-text-strong);
+}
+
+.stock-value {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 10px;
+  text-align: right;
+  color: var(--tt-text-strong);
+}
+
+.created {
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+td.actions-col .icon-btn + .icon-btn {
+  margin-left: 4px;
+}
+
+// Filas de carga
+.skeleton {
+  &:hover {
+    background: transparent;
+  }
+
+  span {
+    display: inline-block;
+    height: 12px;
+    border-radius: 6px;
+    background: #eef2f6;
+    vertical-align: middle;
+  }
+}
+
+.footer {
+  padding: 10px 24px;
+}
+
+// --- Estados vacíos ---
+.first-product {
+  padding: 88px 24px 96px;
+
+  .art {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 18px;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border: 1.5px dashed var(--tt-mist-border);
+    border-radius: 50%;
+  }
+
+  .box {
+    position: absolute;
+    inset: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--tt-mist);
+    color: var(--tt-brand);
+    font-size: 32px;
+  }
+
+  .plus {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--tt-brand);
+    color: #fff;
+    font-size: 13px;
+    box-sizing: content-box;
+  }
+}
+
+.no-results {
+  padding: 64px 24px 72px;
+
+  .art {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 14px;
+  }
+
+  .glass {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--tt-divider);
+    color: var(--tt-text-2);
+    font-size: 30px;
+  }
+
+  .question {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--tt-border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--tt-brand);
+    font-size: 14px;
+    transform: rotate(12deg);
+  }
+}
+
+// --- Celular ---
+@media (max-width: 767px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+
+    .btn {
+      height: 48px;
+    }
+
+    // La acción principal va primero y ocupa el ancho disponible.
+    .btn-primary {
+      order: -1;
+    }
+
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
+  }
+
+  // En celular la lista no va dentro de una tarjeta: cada producto es la tarjeta.
+  .list {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .result-count {
+    flex: 1;
+  }
+
+  .sort-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--tt-border);
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--tt-text);
+
+    i {
+      font-size: 16px;
+    }
+
+    select {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: 500 13px var(--tt-font);
+    }
+  }
+
+  .progress {
+    margin: 10px 0;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    article {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 8px 8px 16px;
+      border: 1px solid var(--tt-border);
+      border-radius: var(--tt-radius-lg);
+      background: #fff;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 8px;
+    }
+
+    .title {
+      min-width: 0;
+    }
+
+    .name,
+    .price {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--tt-text-strong);
+    }
+
+    .price {
+      white-space: nowrap;
+    }
+
+    .mono {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--tt-text-muted);
+    }
+
+    .bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--tt-text-2);
+
+      strong {
+        font-weight: 600;
+        color: var(--tt-text-strong);
+      }
+    }
+
+    .date {
+      font-size: 12px;
+      color: var(--tt-text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+    }
+  }
+
+  .footer {
+    padding: 16px 0 0;
+  }
+
+  .no-results {
+    border: 1px solid var(--tt-border);
+    border-radius: var(--tt-radius-lg);
+    background: #fff;
+  }
+}

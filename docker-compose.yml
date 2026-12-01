@@ -1,0 +1,54 @@
+# Levanta todo el sistema:  docker compose up --build
+#   web  -> http://localhost:8080          (Angular servido por nginx)
+#   api  -> http://localhost:3000/api/docs (Swagger)
+# Los valores salen del archivo .env (ver .env.example); todos tienen un
+# valor por defecto, así que también funciona sin él.
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${DB_USER:-inventory}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inventory}
+      POSTGRES_DB: ${DB_NAME:-inventory}
+    volumes:
+      # Desde PostgreSQL 18 el volumen se monta en /var/lib/postgresql.
+      - db-data:/var/lib/postgresql
+    ports:
+      - '${DB_PUBLISHED_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      # Dentro de la red de Compose la base se alcanza por el nombre del servicio.
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-inventory}
+      DB_PASSWORD: ${DB_PASSWORD:-inventory}
+      DB_NAME: ${DB_NAME:-inventory}
+      PORT: 3000
+      LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD:-5}
+      SEED_ON_START: ${SEED_ON_START:-true}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - '${API_PUBLISHED_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

@@ -1,0 +1,162 @@
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">Estado del inventario en este momento</p>
+</div>
+
+@if (stats(); as s) {
+  <section class="kpis" [class.empty]="isEmpty()">
+    <article class="card kpi">
+      <div class="kpi-head">
+        <span>Productos</span>
+        <span class="chip"><i class="ph ph-package" aria-hidden="true"></i></span>
+      </div>
+      <strong class="num">{{ s.totalProducts | number }}</strong>
+      <small>{{ isEmpty() ? 'Sin productos' : '' }}</small>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-head">
+        <span>Valor del inventario</span>
+        <span class="chip">
+          <i class="ph ph-currency-dollar" aria-hidden="true"></i>
+        </span>
+      </div>
+      <strong class="num">{{ s.inventoryValue | currency: 'USD' }}</strong>
+      <small>{{ isEmpty() ? 'Sin productos' : 'Suma de precio × stock' }}</small>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-head">
+        <span>Unidades en stock</span>
+        <span class="chip"><i class="ph ph-stack" aria-hidden="true"></i></span>
+      </div>
+      <strong class="num">{{ s.totalUnits | number }}</strong>
+      <small>{{ isEmpty() ? 'Sin productos' : '' }}</small>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-head">
+        <span>Con stock bajo</span>
+        <span class="chip warn">
+          <i class="ph-fill ph-warning" aria-hidden="true"></i>
+        </span>
+      </div>
+      <strong class="num">{{ s.lowStockCount | number }}</strong>
+      <small>
+        @if (isEmpty()) {
+          Sin productos
+        } @else {
+          Stock ≤ {{ s.lowStockThreshold }} · {{ s.outOfStockCount }}
+          {{ s.outOfStockCount === 1 ? 'agotado' : 'agotados' }}
+        }
+      </small>
+    </article>
+  </section>
+
+  @if (isEmpty()) {
+    <section class="card empty-state">
+      <div class="art" aria-hidden="true">
+        <span style="height: 20px"></span>
+        <span style="height: 44px"></span>
+        <span style="height: 30px"></span>
+        <span class="solid" style="height: 58px"></span>
+      </div>
+      <p class="empty-title">Todavía no hay nada que graficar</p>
+      <p class="empty-text">
+        Cuando registres productos verás aquí los indicadores, los gráficos de
+        stock y precio, y lo que necesita reposición.
+      </p>
+      <a routerLink="/" class="btn btn-primary">
+        Ir a Productos
+        <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+      </a>
+    </section>
+  } @else {
+    <section class="charts">
+      <article class="card panel">
+        <h2>Productos con más stock</h2>
+        <p class="panel-subtitle">Unidades disponibles, 10 primeros</p>
+        <app-bar-chart
+          [data]="topStock()"
+          unit="Unidades"
+          description="Barras con las unidades en stock de los 10 productos con más existencias"
+          [horizontal]="true"
+          [height]="320"
+        />
+      </article>
+
+      <article class="card panel">
+        <h2>Productos por rango de precio</h2>
+        <p class="panel-subtitle">Cantidad de productos en cada rango</p>
+        <app-bar-chart
+          [data]="priceRanges()"
+          unit="Productos"
+          description="Barras con la cantidad de productos por rango de precio"
+          [height]="320"
+        />
+      </article>
+    </section>
+
+    <section class="card restock">
+      <div class="restock-head">
+        <h2>Productos que necesitan reposición</h2>
+        <p class="panel-subtitle">
+          Stock menor o igual a {{ s.lowStockThreshold }}, del más urgente al
+          menos urgente
+        </p>
+      </div>
+
+      @if (s.lowStock.length === 0) {
+        <p class="all-good">
+          <i class="ph-fill ph-check-circle" aria-hidden="true"></i>
+          Ningún producto está por debajo del umbral.
+        </p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="numeric">Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of s.lowStock; track product.id) {
+              <tr>
+                <td class="mono">{{ product.sku }}</td>
+                <td class="name">{{ product.name }}</td>
+                <td>
+                  @if (product.stock === 0) {
+                    <span class="pill out">
+                      <i class="ph-fill ph-prohibit" aria-hidden="true"></i>
+                      Agotado
+                    </span>
+                  } @else {
+                    <span class="pill low">
+                      <i class="ph-fill ph-warning" aria-hidden="true"></i>
+                      Stock bajo
+                    </span>
+                  }
+                </td>
+                <td class="numeric num">{{ product.stock }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (s.lowStockCount > s.lowStock.length) {
+          <p class="more">
+            Se muestran {{ s.lowStock.length }} de {{ s.lowStockCount }}.
+          </p>
+        }
+      }
+    </section>
+  }
+} @else if (failed()) {
+  <p class="card empty-state">
+    <span class="empty-title">No se pudieron cargar los indicadores</span>
+    <span class="empty-text">Recarga la página para reintentar.</span>
+  </p>
+} @else {
+  <div class="loading-bar" role="progressbar" aria-label="Cargando"></div>
+}

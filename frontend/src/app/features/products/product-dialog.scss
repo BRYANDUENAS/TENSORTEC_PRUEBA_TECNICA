@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 24px 0;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--tt-text-strong);
+}
+
+.subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--tt-text-muted);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 16px;
+  padding: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-text);
+}
+
+.sku {
+  font-family: var(--tt-font-mono) !important;
+  text-transform: uppercase;
+
+  &::placeholder {
+    text-transform: none;
+  }
+}
+
+.amount {
+  text-align: right;
+
+  // Sin las flechas del campo numérico: estorban junto a la unidad.
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.unit {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--tt-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--tt-out-fg);
+
+  i {
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+}
+
+.error-icon {
+  color: var(--tt-out-fg);
+  font-size: 16px;
+}
+
+footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 24px 24px;
+}
+
+// Celular: botones a ancho completo.
+@media (max-width: 767px) {
+  footer {
+    flex-direction: column-reverse;
+
+    .btn {
+      width: 100%;
+      height: 48px;
+    }
+  }
+}
